@@ -64,7 +64,7 @@ export class PreferSmallTernary extends BaseESLintRule {
 		return this.tryConsecutive(node);
 	}
 
-	tryIfElse(node: IfStatement): void {
+	tryIfElse(node: IfStatement) {
 		if (node.alternate!.type === 'IfStatement') {
 			return;
 		}
@@ -85,7 +85,7 @@ export class PreferSmallTernary extends BaseESLintRule {
 		this.reportReplacement(node, range, replacement);
 	}
 
-	tryConsecutive(node: IfStatementWithParent): void {
+	tryConsecutive(node: IfStatementWithParent) {
 		const { parent } = node;
 		if (parent.type !== 'BlockStatement') {
 			return;
@@ -113,7 +113,7 @@ export class PreferSmallTernary extends BaseESLintRule {
 		this.reportReplacement(node, range, replacement);
 	}
 
-	reportReplacement(node: IfStatement, range: [number, number], replacement: string): void {
+	reportReplacement(node: IfStatement, range: [number, number], replacement: string) {
 		if (hasCommentsInRange(this.sourceCode, range[0], range[1])) {
 			return;
 		}

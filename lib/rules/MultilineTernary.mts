@@ -57,7 +57,7 @@ export class MultilineTernary extends BaseESLintRule {
 		};
 	}
 
-	checkConditionalExpression(node: ConditionalExpressionWithParent): void {
+	checkConditionalExpression(node: ConditionalExpressionWithParent) {
 		if (!isEligibleTernary(node, this.sourceCode)) {
 			return;
 		}
@@ -70,7 +70,7 @@ export class MultilineTernary extends BaseESLintRule {
 		this.checkMultiLineTernary(node);
 	}
 
-	checkSingleLineTernary(node: ConditionalExpression): void {
+	checkSingleLineTernary(node: ConditionalExpression) {
 		const line = getLine(node, this.sourceCode);
 		if (line.length <= getWrapMaxLen(this.options)) {
 			return;
@@ -83,7 +83,7 @@ export class MultilineTernary extends BaseESLintRule {
 		});
 	}
 
-	checkMultiLineTernary(node: ConditionalExpression): void {
+	checkMultiLineTernary(node: ConditionalExpression) {
 		const replacement = getSingleLineTernaryText(node, this.sourceCode);
 		const line        = getReplacementLine(node, replacement, this.sourceCode);
 		if (line.length > getUnwrapMaxLen(this.options)) {

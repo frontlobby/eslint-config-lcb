@@ -41,12 +41,13 @@ export class ClassFieldsAlignment extends BaseESLintRule {
     }
     checkClassBody(node) {
         for (const block of this.buildAlignmentBlocks(node)) {
-            reportMisalignedRun(this.context, block, messageAlign);
+            reportMisalignedRun(this.context, block, messageAlign, 1);
         }
     }
     /**
      * Fields on consecutive lines. Any other member ends a block, and so does a field whose padding before `=` would
-     * differ from the previous field's by more than `maxSpaces`.
+     * differ from the previous field's by more than `maxSpaces`. A field on its own forms a block of one, so padding left
+     * over from a group it was split from, such as by `class-fields-newline`, shrinks back to one space.
      */
     buildAlignmentBlocks(node) {
         const fields = node.body.map(member => this.getClassFieldLine(member));

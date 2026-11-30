@@ -55,11 +55,11 @@ export class VueFacingDecoratorPropRequirements extends BaseESLintRule {
 		};
 	}
 
-	updateDecoratorImports(node: Program): void {
+	updateDecoratorImports(node: Program) {
 		this.decoratorImports = getDecoratorImports(node);
 	}
 
-	checkPropertyDefinition(node: PropertyDefinition): void {
+	checkPropertyDefinition(node: PropertyDefinition) {
 		if (!this.decoratorImports.hasComponentImport || !this.decoratorImports.hasPropImport) {
 			return;
 		}
@@ -78,7 +78,7 @@ export class VueFacingDecoratorPropRequirements extends BaseESLintRule {
 		this.reportReadonly(node);
 	}
 
-	reportPropDecorator(node: PropertyDefinition, decorator: Decorator): void {
+	reportPropDecorator(node: PropertyDefinition, decorator: Decorator) {
 		const expression = decorator.expression;
 
 		if (expression.type === 'Identifier') {
@@ -109,7 +109,7 @@ export class VueFacingDecoratorPropRequirements extends BaseESLintRule {
 		this.context.report({ node : decorator, messageId : analysis.kind });
 	}
 
-	reportReadonly(node: PropertyDefinition): void {
+	reportReadonly(node: PropertyDefinition) {
 		if (node.readonly) {
 			return;
 		}

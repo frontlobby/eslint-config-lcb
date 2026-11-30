@@ -35,7 +35,7 @@ export class EnumValueAlignment extends BaseESLintRule {
 		};
 	}
 
-	checkEnum(node: TSEnumDeclaration): void {
+	checkEnum(node: TSEnumDeclaration) {
 		const { members } = node;
 		const lines       = members.map(member => this.getLineInfo(member)).filter((line): line is LineInfo => Boolean(line));
 		if (_.isEmpty(lines)) {
@@ -57,7 +57,7 @@ export class EnumValueAlignment extends BaseESLintRule {
 		}
 	}
 
-	checkSingleLineMemberSpacing(line: LineInfo): void {
+	checkSingleLineMemberSpacing(line: LineInfo) {
 		const { member, equalsToken } = line;
 		const init                    = member.initializer!;
 

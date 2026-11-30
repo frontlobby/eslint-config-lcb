@@ -52,7 +52,7 @@ export class AssignAlignment extends BaseESLintRule {
 		};
 	}
 
-	checkNode(node: AlignableParent): void {
+	checkNode(node: AlignableParent) {
 		const alignBlocks               = this.buildAlignBlocks(node);
 		const alignBlockEqualsPositions = this.computeAlignPositions(alignBlocks);
 
@@ -163,7 +163,7 @@ export class AssignAlignment extends BaseESLintRule {
 		return { equalsPosition : blockNode.expression.left.loc!.end.column, operatorLength : blockNode.expression.operator.length };
 	}
 
-	reportMisalignments(node: AlignableParent, alignBlocks: AlignableAssignment[][], alignBlockEqualsPositions: number[]): void {
+	reportMisalignments(node: AlignableParent, alignBlocks: AlignableAssignment[][], alignBlockEqualsPositions: number[]) {
 		alignBlocks.forEach((block, index) => {
 			const equalsPosition = alignBlockEqualsPositions[index]!;
 
@@ -179,7 +179,7 @@ export class AssignAlignment extends BaseESLintRule {
 		});
 	}
 
-	reportMisalignedAssignment(node: AlignableParent, blockNode: AlignableAssignment, currentEqualsPos: number, numSpacesNeeded: number): void {
+	reportMisalignedAssignment(node: AlignableParent, blockNode: AlignableAssignment, currentEqualsPos: number, numSpacesNeeded: number) {
 		const operatorLength = blockNode.type === 'VariableDeclaration' ? 1 : blockNode.expression.operator.length;
 
 		this.context.report({

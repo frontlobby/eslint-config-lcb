@@ -115,6 +115,30 @@ ruleTester.run('align-class-fields', ClassFieldsAlignment.toEslintRule(), {
 			errors : createAlignmentErrors(2),
 		}),
 
+		namedCase('removes padding left on a field that no longer has a field to align with', {
+			code : `
+				class Settings {
+					/** The name. */
+					name = 'default';
+
+					enabled        = true;
+
+					maximumRetries = 3;
+				}
+			`,
+			output : `
+				class Settings {
+					/** The name. */
+					name = 'default';
+
+					enabled = true;
+
+					maximumRetries = 3;
+				}
+			`,
+			errors : createAlignmentErrors(1),
+		}),
+
 		namedCase('aligns TypeScript class fields', {
 			code : `
 				class Settings {

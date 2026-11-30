@@ -1,5 +1,5 @@
 import { BaseESLintRule } from '../BaseESLintRule.mjs';
-import { countBlankLines, getChildIndent, getLineIndent, isSingleLine } from '../utils.mjs';
+import { countBlankLines, getChildIndent, getLineIndent, isComment, isSingleLine, isTrailingComment, trimBlankLines } from '../utils.mjs';
 const defaultMaxLen = 130;
 const messageAlign = 'Interface fields should be aligned on their colons';
 const messageBlankLine = 'Unexpected blank line between interface fields';
@@ -191,7 +191,7 @@ export class InterfaceLayout extends BaseESLintRule {
         const comments = [];
         for (let i = items.indexOf(member) - 1; i >= 0; i--) {
             const item = items[i];
-            if (!isComment(item) || this.isTrailingComment(item)) {
+            if (!isComment(item) || isTrailingComment(this.sourceCode, item)) {
                 break;
             }
             comments.unshift(item);
@@ -201,11 +201,6 @@ export class InterfaceLayout extends BaseESLintRule {
     getTrailingComment(member) {
         const next = this.sourceCode.getTokenAfter(member, { includeComments: true });
         return next && isComment(next) && next.loc.start.line === member.loc.end.line ? next : null;
-    }
-    /** A comment that starts on the line a member ends on belongs to that member. */
-    isTrailingComment(comment) {
-        const before = this.sourceCode.getTokenBefore(comment, { includeComments: true });
-        return Boolean(before) && !isComment(before) && before.value !== '{' && before.loc.end.line === comment.loc.start.line;
     }
     getExpandedText(node) {
         const indent = getLineIndent(node, this.sourceCode);
@@ -280,13 +275,6 @@ function getCommentLines(comment) {
     }
     return trimBlankLines(comment.value.split('\n').map(line => line.replace(/^\s*\*?\s?/, '').trimEnd()));
 }
-function trimBlankLines(lines) {
-    const first = lines.findIndex(Boolean);
-    return first === -1 ? [] : lines.slice(first, lines.findLastIndex(Boolean) + 1);
-}
 function isDirective(comment) {
     return directiveComment.test(comment.value);
-}
-function isComment(item) {
-    return item.type === 'Line' || item.type === 'Block';
 }

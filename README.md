@@ -135,5 +135,6 @@ interface SidebarSubitem {
 
 Padding before a type colon is normally reported by `@stylistic/type-annotation-spacing`, so the base
 config turns that rule off and enables `local-rules/type-annotation-spacing` in its place: the same rule,
-minus the space-before-colon checks on fields `interface-layout` aligns. It also leaves alone any colon or
-arrow whose fix would rewrite more than spaces or tabs, such as a comment beside it.
+minus the space-before-colon checks on fields `interface-layout` aligns. It also leaves alone any colon whose
+fix would rewrite more than spaces or tabs, such as a comment beside it. Since
+`@stylistic` 6, the `=>` of a function type is checked by `@stylistic/arrow-spacing` instead.

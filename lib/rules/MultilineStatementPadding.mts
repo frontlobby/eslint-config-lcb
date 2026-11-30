@@ -86,7 +86,7 @@ export class MultilineStatementPadding extends BaseESLintRule {
 		};
 	}
 
-	checkStatements(statements: Node[]): void {
+	checkStatements(statements: Node[]) {
 		for (let index = 1; index < statements.length; index++) {
 			const previous = statements[index - 1]!;
 			const current  = statements[index]!;
@@ -141,7 +141,7 @@ export class MultilineStatementPadding extends BaseESLintRule {
 		return this.isShortLine(lineNumber) && this.sourceCode.lines[lineNumber - 1]!.trim().endsWith('{');
 	}
 
-	checkGap(previous: Node, current: Node): void {
+	checkGap(previous: Node, current: Node) {
 		const comments         = this.sourceCode.getCommentsAfter(previous);
 		const trailingComments = comments.filter(comment => comment.loc!.start.line === previous.loc!.end.line);
 		const gapStart         = trailingComments.at(-1)?.range![1] ?? previous.range![1];
