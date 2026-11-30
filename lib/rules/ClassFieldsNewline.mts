@@ -60,7 +60,7 @@ export class ClassFieldsNewline extends BaseESLintRule {
 		};
 	}
 
-	checkClassBody(classBody: ClassBody): void {
+	checkClassBody(classBody: ClassBody) {
 		for (let index = 1; index < classBody.body.length; index++) {
 			const previousField = classBody.body[index - 1]!;
 			const field         = classBody.body[index]!;
@@ -70,7 +70,7 @@ export class ClassFieldsNewline extends BaseESLintRule {
 		}
 	}
 
-	checkFieldGap(previousField: Node, field: Node): void {
+	checkFieldGap(previousField: Node, field: Node) {
 		if (this.between === 'documented' && !this.isDocumented(previousField) && !this.isDocumented(field)) {
 			return;
 		}

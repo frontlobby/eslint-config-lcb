@@ -34,7 +34,7 @@ export class PreferUnescapedQuotes extends BaseESLintRule {
 		};
 	}
 
-	checkLiteral(node: Rule.Node & Literal): void {
+	checkLiteral(node: Rule.Node & Literal) {
 		if (typeof node.value !== 'string') {
 			return;
 		}

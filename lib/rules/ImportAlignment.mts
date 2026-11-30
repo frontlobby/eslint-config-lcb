@@ -175,7 +175,7 @@ export class ImportAlignment extends BaseESLintRule {
 		return token;
 	}
 
-	reportUnalignedImportStatement(node: ImportDeclaration, diff: number): void {
+	reportUnalignedImportStatement(node: ImportDeclaration, diff: number) {
 		this.context.report({
 			node,
 			loc     : this.getFromKeyword(node).loc.start,
@@ -184,7 +184,7 @@ export class ImportAlignment extends BaseESLintRule {
 		});
 	}
 
-	reportUnalignedImportGroup(lineDiffs: LineDiff[]): void {
+	reportUnalignedImportGroup(lineDiffs: LineDiff[]) {
 		const anchor = lineDiffs.find(({ diff }) => diff < 0)!;
 
 		this.context.report({

@@ -27,7 +27,7 @@ export function findAlignedToken(sourceCode: SourceCode, nameNode: Node, valueSt
  * pads the gap with spaces. A run shorter than `minRunLength` is left alone; pass `1` to also bring a line that stands
  * alone back to a single space before its `=`.
  */
-export function reportMisalignedRun<T>(context: Rule.RuleContext, run: AlignedLine<T>[], message: string, minRunLength = 2): void {
+export function reportMisalignedRun<T>(context: Rule.RuleContext, run: AlignedLine<T>[], message: string, minRunLength = 2) {
 	if (run.length === 0 || run.length < minRunLength) {
 		return;
 	}

@@ -54,7 +54,7 @@ export class SingleLineJsonObject extends BaseESLintRule {
 		};
 	}
 
-	checkObjectExpression(node: ObjectExpressionWithParent): void {
+	checkObjectExpression(node: ObjectExpressionWithParent) {
 		if (
 			isNestedObjectValue(node)
 			|| !isCollapsibleObjectExpression(node, this.sourceCode)
@@ -70,7 +70,7 @@ export class SingleLineJsonObject extends BaseESLintRule {
 		this.checkMultiLineObject(node);
 	}
 
-	checkSingleLineObject(node: ObjectExpressionWithParent): void {
+	checkSingleLineObject(node: ObjectExpressionWithParent) {
 		const line = getLine(node, this.sourceCode);
 		if (line.length <= getWrapMaxLen(this.options) || _.isEmpty(node.properties)) {
 			return;
@@ -83,7 +83,7 @@ export class SingleLineJsonObject extends BaseESLintRule {
 		});
 	}
 
-	checkMultiLineObject(node: ObjectExpressionWithParent): void {
+	checkMultiLineObject(node: ObjectExpressionWithParent) {
 		const replacement = getSingleLineObjectText(node, this.sourceCode);
 		const line        = getReplacementLine(node, replacement, this.sourceCode);
 		if (line.length > getUnwrapMaxLen(this.options)) {

@@ -7,6 +7,7 @@ import { ImportAlignment } from './lib/rules/ImportAlignment.mjs';
 import { InterfaceLayout } from './lib/rules/InterfaceLayout.mjs';
 import { MultilineStatementPadding } from './lib/rules/MultilineStatementPadding.mjs';
 import { MultilineTernary } from './lib/rules/MultilineTernary.mjs';
+import { NoVoidReturnType } from './lib/rules/NoVoidReturnType.mjs';
 import { PreferSmallTernary } from './lib/rules/PreferSmallTernary.mjs';
 import { PreferUnescapedQuotes } from './lib/rules/PreferUnescapedQuotes.mjs';
 import { SingleLineJsonObject } from './lib/rules/SingleLineJsonObject.mjs';
@@ -22,6 +23,7 @@ export const localRules = {
     'interface-layout': InterfaceLayout.toEslintRule(),
     'multiline-statement-padding': MultilineStatementPadding.toEslintRule(),
     'multiline-ternary': MultilineTernary.toEslintRule(),
+    'no-void-return-type': NoVoidReturnType.toEslintRule(),
     'prefer-small-ternary': PreferSmallTernary.toEslintRule(),
     'prefer-unescaped-quotes': PreferUnescapedQuotes.toEslintRule(),
     'single-line-json-object': SingleLineJsonObject.toEslintRule(),

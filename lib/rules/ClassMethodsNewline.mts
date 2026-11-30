@@ -46,7 +46,7 @@ export class ClassMethodsNewline extends BaseESLintRule {
 		};
 	}
 
-	checkClassBody(classBody: ClassBody): void {
+	checkClassBody(classBody: ClassBody) {
 		for (let index = 1; index < classBody.body.length; index++) {
 			const previousMember = classBody.body[index - 1]!;
 			const currentMember  = classBody.body[index]!;
@@ -79,7 +79,7 @@ export class ClassMethodsNewline extends BaseESLintRule {
 		}
 	}
 
-	checkMemberGap(previousMember: Node, currentMember: Node): void {
+	checkMemberGap(previousMember: Node, currentMember: Node) {
 		const blankLineCount = getBlankLineCount(previousMember, currentMember, this.sourceCode);
 		if (blankLineCount === 1) {
 			return;
@@ -97,7 +97,7 @@ export class ClassMethodsNewline extends BaseESLintRule {
 		});
 	}
 
-	checkGetterSetterGap(getter: Node, setter: Node): void {
+	checkGetterSetterGap(getter: Node, setter: Node) {
 		const blankLineCount = getBlankLineCount(getter, setter, this.sourceCode);
 		if (blankLineCount === 0) {
 			return;
@@ -113,19 +113,19 @@ export class ClassMethodsNewline extends BaseESLintRule {
 		});
 	}
 
-	checkCommentMemberGap(previousMember: Node, currentMember: Node): void {
+	checkCommentMemberGap(previousMember: Node, currentMember: Node) {
 		const gapRange: [ number, number ] = [ previousMember.range![1], getMemberStartRange(currentMember, this.sourceCode) ];
 
 		this.reportExcessCommentBlankLines(currentMember, gapRange, memberMessage);
 	}
 
-	checkCommentFinalGap(finalMember: Node, classBody: ClassBody): void {
+	checkCommentFinalGap(finalMember: Node, classBody: ClassBody) {
 		const gapRange: [ number, number ] = [ finalMember.range![1], classBody.range![1] - 1 ];
 
 		this.reportExcessCommentBlankLines(finalMember, gapRange, closingBraceMessage);
 	}
 
-	reportExcessCommentBlankLines(node: Node, gapRange: [ number, number ], message: string): void {
+	reportExcessCommentBlankLines(node: Node, gapRange: [ number, number ], message: string) {
 		const gap          = this.sourceCode.text.slice(...gapRange);
 		const collapsedGap = collapseExcessBlankLines(gap);
 		if (gap === collapsedGap) {
@@ -135,7 +135,7 @@ export class ClassMethodsNewline extends BaseESLintRule {
 		this.context.report({ node, message, fix : fixer => fixer.replaceTextRange(gapRange, collapsedGap) });
 	}
 
-	checkFinalMemberGap(finalMember: Node, classBody: ClassBody): void {
+	checkFinalMemberGap(finalMember: Node, classBody: ClassBody) {
 		const blankLineCount = getBlankLineCountAfterMember(finalMember, classBody, this.sourceCode);
 		if (blankLineCount === 1) {
 			return;

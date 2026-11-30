@@ -15,6 +15,7 @@ import { ImportAlignment }                    from './lib/rules/ImportAlignment.
 import { InterfaceLayout }                    from './lib/rules/InterfaceLayout.mts';
 import { MultilineStatementPadding }          from './lib/rules/MultilineStatementPadding.mts';
 import { MultilineTernary }                   from './lib/rules/MultilineTernary.mts';
+import { NoVoidReturnType }                   from './lib/rules/NoVoidReturnType.mts';
 import { PreferSmallTernary }                 from './lib/rules/PreferSmallTernary.mts';
 import { PreferUnescapedQuotes }              from './lib/rules/PreferUnescapedQuotes.mts';
 import { SingleLineJsonObject }               from './lib/rules/SingleLineJsonObject.mts';
@@ -31,6 +32,7 @@ export const localRules: Record<string, Rule.RuleModule> = {
 	'interface-layout'                       : InterfaceLayout.toEslintRule(),
 	'multiline-statement-padding'            : MultilineStatementPadding.toEslintRule(),
 	'multiline-ternary'                      : MultilineTernary.toEslintRule(),
+	'no-void-return-type'                    : NoVoidReturnType.toEslintRule(),
 	'prefer-small-ternary'                   : PreferSmallTernary.toEslintRule(),
 	'prefer-unescaped-quotes'                : PreferUnescapedQuotes.toEslintRule(),
 	'single-line-json-object'                : SingleLineJsonObject.toEslintRule(),

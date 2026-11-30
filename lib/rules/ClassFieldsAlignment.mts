@@ -49,7 +49,7 @@ export class ClassFieldsAlignment extends BaseESLintRule {
 		};
 	}
 
-	checkClassBody(node: ClassBody): void {
+	checkClassBody(node: ClassBody) {
 		for (const block of this.buildAlignmentBlocks(node)) {
 			reportMisalignedRun(this.context, block, messageAlign, 1);
 		}

@@ -250,6 +250,7 @@ const rules = {
 	'local-rules/interface-layout'                       : [ 'error', { maxLen : 130 } ],
 	'local-rules/multiline-statement-padding'            : 'error',
 	'local-rules/multiline-ternary'                      : 'off', // Re-enable once properly tuned [ 'error', { maxLen : 100 } ],
+	'local-rules/no-void-return-type'                    : 'error',
 	'local-rules/prefer-small-ternary'                   : [ 'warn', { maxLen : 130 } ], // Downgraded to warn until behavior is finalized
 	'local-rules/prefer-unescaped-quotes'                : 'error',
 	'local-rules/single-line-json-object'                : [ 'error', { maxLen : 130 } ],
@@ -267,6 +268,7 @@ const {
 	'local-rules/interface-layout'                       : interfaceLayoutRule,
 	'local-rules/multiline-statement-padding'            : multilineStatementPaddingRule,
 	'local-rules/multiline-ternary'                      : multilineTernaryRule,
+	'local-rules/no-void-return-type'                    : noVoidReturnTypeRule,
 	'local-rules/prefer-small-ternary'                   : preferSmallTernaryRule,
 	'local-rules/prefer-unescaped-quotes'                : preferUnescapedQuotesRule,
 	'local-rules/single-line-json-object'                : singleLineJsonObjectRule,
@@ -307,6 +309,7 @@ export const config = [
 			'local-rules/interface-layout'                       : interfaceLayoutRule,
 			'local-rules/multiline-statement-padding'            : multilineStatementPaddingRule,
 			'local-rules/multiline-ternary'                      : multilineTernaryRule,
+			'local-rules/no-void-return-type'                    : noVoidReturnTypeRule,
 			'local-rules/prefer-small-ternary'                   : preferSmallTernaryRule,
 			'local-rules/prefer-unescaped-quotes'                : preferUnescapedQuotesRule,
 			'local-rules/single-line-json-object'                : singleLineJsonObjectRule,

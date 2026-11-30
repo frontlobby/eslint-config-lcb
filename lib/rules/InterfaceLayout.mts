@@ -80,13 +80,13 @@ export class InterfaceLayout extends BaseESLintRule {
 		};
 	}
 
-	checkInterfaceBody(node: TSBody): void {
+	checkInterfaceBody(node: TSBody) {
 		if (isLaidOutBody(node)) {
 			this.checkBody(node);
 		}
 	}
 
-	checkTypeLiteral(node: TSBody): void {
+	checkTypeLiteral(node: TSBody) {
 		if (!isLaidOutBody(node)) {
 			return;
 		}
@@ -103,7 +103,7 @@ export class InterfaceLayout extends BaseESLintRule {
 		this.checkBody(node);
 	}
 
-	checkBody(node: TSBody): void {
+	checkBody(node: TSBody) {
 		const members = getMembers(node);
 		const items   = this.getBodyItems(node, members);
 
@@ -120,7 +120,7 @@ export class InterfaceLayout extends BaseESLintRule {
 		return [ ...members, ...comments as BodyItem[] ].sort((a, b) => a.range![0] - b.range![0]);
 	}
 
-	checkBlankLines(items: BodyItem[]): void {
+	checkBlankLines(items: BodyItem[]) {
 		for (let i = 1; i < items.length; i++) {
 			const range: [number, number] = [ items[i - 1]!.range![1], items[i]!.range![0] ];
 			const gap                     = this.sourceCode.text.slice(...range);
@@ -136,7 +136,7 @@ export class InterfaceLayout extends BaseESLintRule {
 		}
 	}
 
-	checkAlignment(members: TSMember[]): void {
+	checkAlignment(members: TSMember[]) {
 		// The fix rewrites both sides of the colon, so a field with anything but spaces or tabs there, such as a comment, is left
 		// as written. Filtering it here rather than in getAlignedField keeps isAlignedMember true, so type-annotation-spacing
 		// leaves it alone too.
@@ -169,7 +169,7 @@ export class InterfaceLayout extends BaseESLintRule {
 		}
 	}
 
-	checkMemberComments(member: TSMember, items: BodyItem[]): void {
+	checkMemberComments(member: TSMember, items: BodyItem[]) {
 		const leading  = this.getLeadingComments(member, items);
 		const trailing = this.getTrailingComment(member);
 		const comments = trailing ? [ ...leading, trailing ] : leading;
