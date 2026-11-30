@@ -1,5 +1,6 @@
 import { AssignAlignment } from './lib/rules/AssignAlignment.mjs';
 import { ClassFieldsAlignment } from './lib/rules/ClassFieldsAlignment.mjs';
+import { ClassFieldsNewline } from './lib/rules/ClassFieldsNewline.mjs';
 import { ClassMethodsNewline } from './lib/rules/ClassMethodsNewline.mjs';
 import { EnumValueAlignment } from './lib/rules/EnumValueAlignment.mjs';
 import { ImportAlignment } from './lib/rules/ImportAlignment.mjs';
@@ -16,6 +17,7 @@ export const localRules = {
     'align-class-fields': ClassFieldsAlignment.toEslintRule(),
     'align-enum-values': EnumValueAlignment.toEslintRule(),
     'align-imports': ImportAlignment.toEslintRule(),
+    'class-fields-newline': ClassFieldsNewline.toEslintRule(),
     'class-methods-newline': ClassMethodsNewline.toEslintRule(),
     'interface-layout': InterfaceLayout.toEslintRule(),
     'multiline-statement-padding': MultilineStatementPadding.toEslintRule(),

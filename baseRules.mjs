@@ -245,6 +245,7 @@ const rules = {
 		collapseExtraSpaces : true,
 		maxLen              : 140,  // +/- 5 buffer
 	} ],
+	'local-rules/class-fields-newline'                   : 'error',
 	'local-rules/class-methods-newline'                  : 'error',
 	'local-rules/interface-layout'                       : [ 'error', { maxLen : 130 } ],
 	'local-rules/multiline-statement-padding'            : 'error',
@@ -261,6 +262,7 @@ const {
 	'local-rules/align-class-fields'                     : alignClassFieldsRule,
 	'local-rules/align-enum-values'                      : alignEnumValuesRule,
 	'local-rules/align-imports'                          : alignImportsRule,
+	'local-rules/class-fields-newline'                   : classFieldsNewlineRule,
 	'local-rules/class-methods-newline'                  : classMethodsNewlineRule,
 	'local-rules/interface-layout'                       : interfaceLayoutRule,
 	'local-rules/multiline-statement-padding'            : multilineStatementPaddingRule,
@@ -300,6 +302,7 @@ export const config = [
 			'local-rules/align-class-fields'                     : alignClassFieldsRule,
 			'local-rules/align-enum-values'                      : alignEnumValuesRule,
 			'local-rules/align-imports'                          : alignImportsRule,
+			'local-rules/class-fields-newline'                   : classFieldsNewlineRule,
 			'local-rules/class-methods-newline'                  : classMethodsNewlineRule,
 			'local-rules/interface-layout'                       : interfaceLayoutRule,
 			'local-rules/multiline-statement-padding'            : multilineStatementPaddingRule,

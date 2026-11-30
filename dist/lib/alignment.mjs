@@ -16,10 +16,11 @@ export function findAlignedToken(sourceCode, nameNode, valueStart) {
 }
 /**
  * Reports each line whose `=` is not in the column one past the widest token before an `=` in the run, with a fix that
- * pads the gap with spaces. A run of fewer than two lines has nothing to align with.
+ * pads the gap with spaces. A run shorter than `minRunLength` is left alone; pass `1` to also bring a line that stands
+ * alone back to a single space before its `=`.
  */
-export function reportMisalignedRun(context, run, message) {
-    if (run.length < 2) {
+export function reportMisalignedRun(context, run, message, minRunLength = 2) {
+    if (run.length === 0 || run.length < minRunLength) {
         return;
     }
     const equalsColumn = Math.max(...run.map(line => line.tokenBefore.loc.end.column)) + 1;
