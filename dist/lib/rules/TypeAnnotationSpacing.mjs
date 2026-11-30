@@ -19,7 +19,9 @@ const rangeFixer = {
  * `@stylistic/type-annotation-spacing`, minus the space-before-colon checks on interface fields that
  * `local-rules/interface-layout` aligns. Those fields pad before their colon to line the types up, which the
  * stylistic rule would otherwise strip again. Every other type annotation is checked as before, except that a spot
- * whose fix would rewrite anything but spaces or tabs, such as a comment beside the colon or arrow, is left as written.
+ * whose fix would rewrite anything but spaces or tabs, such as a comment beside the colon, is left as written.
+ *
+ * The `=>` of a function type is no longer checked here: since `@stylistic` 6 it belongs to `@stylistic/arrow-spacing`.
  */
 export class TypeAnnotationSpacing extends BaseESLintRule {
     static meta = {
@@ -56,7 +58,7 @@ function isOwnedByInterfaceLayout(descriptor, sourceCode) {
 }
 /**
  * Whether the report's fix would rewrite anything but spaces or tabs. The stock fixes that remove a space remove the
- * whole gap beside the colon or arrow, so they would delete a comment there along with it.
+ * whole gap beside the colon, so they would delete a comment there along with it.
  */
 function rewritesMoreThanSpacing(descriptor, sourceCode) {
     const edits = descriptor.fix?.(rangeFixer);

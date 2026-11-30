@@ -93,7 +93,7 @@ const rules = {
 		ignoreInlineComments      : true, // Ignore /* comment */ style to preserve webpack magic comments
 	} ],
 	'arrow-parens'               : [ 'error', 'as-needed' ],
-	'arrow-spacing'              : [ 'error' ],
+	'@stylistic/arrow-spacing'   : [ 'error' ], // Also covers the `=>` of function types, which @stylistic 6 moved here from type-annotation-spacing
 	'generator-star-spacing'     : [ 'error', 'neither' ],
 	'no-useless-rename'          : [ 'error' ],
 	'no-var'                     : [ 'error' ],

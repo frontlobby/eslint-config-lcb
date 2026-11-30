@@ -58,11 +58,6 @@ interface Point { x: number; y: number }
 			code    : 'let x: /* c */ number;',
 			options : [ { after : false } ],
 		}),
-
-		namedCase('leaves a comment beside an arrow in place', {
-			code    : 'type F = () /* c */ => /* d */ void;',
-			options : [ { before : false, after : false } ],
-		}),
 	],
 
 	invalid : [
@@ -113,13 +108,6 @@ interface Point { x: number; y: number }
 			output  : 'let a: /* c */ number, b:string;',
 			options : [ { after : false } ],
 			errors  : [ { messageId : 'unexpectedSpaceAfter' } ],
-		}),
-
-		namedCase('fixes the space before an arrow next to one with a comment beside it', {
-			code    : 'type F = () /* c */ => void;\ntype G = () => void;',
-			output  : 'type F = () /* c */ => void;\ntype G = ()=> void;',
-			options : [ { before : false } ],
-			errors  : [ { messageId : 'unexpectedSpaceBefore' } ],
 		}),
 	],
 });
