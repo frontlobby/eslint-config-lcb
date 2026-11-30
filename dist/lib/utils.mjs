@@ -44,6 +44,68 @@ export function hasCommentsInRange(sourceCode, start, end) {
     return sourceCode.getAllComments().some(comment => comment.range[1] > start && comment.range[0] < end);
 }
 /**
+ * `blankLines` empty lines followed by the indent of line `lineNumber`: the whitespace that goes between two pieces of
+ * code so the second one starts that line, in the file's own line ending.
+ */
+export function getLineBreakGap(sourceCode, lineNumber, blankLines) {
+    return getLineEnding(sourceCode).repeat(blankLines + 1) + getIndentOfLine(sourceCode, lineNumber);
+}
+/** Shrinks each run of two or more blank lines in `text` to one, keeping the indent of the line after the run. */
+export function collapseExcessBlankLines(text) {
+    return text.replace(/(?:\r?\n[^\S\r\n]*){3,}/g, consecutiveLineBreaks => {
+        const lineEnding = consecutiveLineBreaks.includes('\r\n') ? '\r\n' : '\n';
+        const indent = consecutiveLineBreaks.match(/[^\S\r\n]*$/)?.[0] ?? '';
+        return `${lineEnding}${lineEnding}${indent}`;
+    });
+}
+/** `lines` without the empty strings at either end. */
+export function trimBlankLines(lines) {
+    const first = lines.findIndex(Boolean);
+    return first === -1 ? [] : lines.slice(first, lines.findLastIndex(Boolean) + 1);
+}
+/** Whether a token, such as one from `getTokenBefore` with `includeComments`, is a comment. */
+export function isComment(token) {
+    return token?.type === 'Line' || token?.type === 'Block';
+}
+/**
+ * Whether a comment starts on the line where the code before it ends, so it belongs to that code. A comment after an
+ * opening `{` does not count, since no code before it on that line could own it.
+ */
+export function isTrailingComment(sourceCode, comment) {
+    const before = sourceCode.getTokenBefore(comment, { includeComments: true });
+    return Boolean(before) && !isComment(before) && before.value !== '{' && before.loc.end.line === comment.loc.start.line;
+}
+/**
+ * The comments directly above `node`, with no blank line between any two of them or between the last one and `node`,
+ * leaving out a comment that trails other code on its line.
+ */
+export function getLeadingComments(sourceCode, node) {
+    const comments = [];
+    let nextStartLine = node.loc.start.line;
+    let candidate = sourceCode.getTokenBefore(node, { includeComments: true });
+    while (isComment(candidate) && candidate.loc.end.line >= nextStartLine - 1 && !isTrailingComment(sourceCode, candidate)) {
+        comments.unshift(candidate);
+        nextStartLine = candidate.loc.start.line;
+        candidate = sourceCode.getTokenBefore(candidate, { includeComments: true });
+    }
+    return comments;
+}
+/** The JSDoc block right before `node`, with nothing but whitespace between them. */
+export function getLeadingJsDocComment(sourceCode, node) {
+    const before = sourceCode.getTokenBefore(node, { includeComments: true });
+    return isComment(before) && before.type === 'Block' && before.value.startsWith('*') ? before : null;
+}
+const classFieldTypes = new Set(['PropertyDefinition', 'TSAbstractPropertyDefinition', 'AccessorProperty', 'TSAbstractAccessorProperty']);
+const classMethodTypes = new Set(['MethodDefinition', 'TSAbstractMethodDefinition']);
+/** Whether a class member is a field: a property, an `accessor` property, or an abstract one of either. */
+export function isClassField(member) {
+    return classFieldTypes.has(member.type);
+}
+/** Whether a class member is a method, including constructors, getters, setters, and abstract methods. */
+export function isClassMethod(member) {
+    return classMethodTypes.has(member.type);
+}
+/**
  * The longest a line may be before a rule wraps it over several lines.
  *
  * Rules that wrap a construct whose line is too long, and unwrap it again once it fits, take a `maxLen` and a

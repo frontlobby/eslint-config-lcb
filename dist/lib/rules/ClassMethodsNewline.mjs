@@ -1,5 +1,5 @@
 import { BaseESLintRule } from '../BaseESLintRule.mjs';
-import { getIndentOfLine, getLineEnding, hasCommentsInRange } from '../utils.mjs';
+import { collapseExcessBlankLines, getLeadingJsDocComment, getLineBreakGap, hasCommentsInRange, isClassMethod } from '../utils.mjs';
 const memberMessage = 'Class methods should be separated by exactly one blank line';
 const closingBraceMessage = 'The final class method should be followed by exactly one blank line';
 const getterSetterMessage = 'A getter and its setter should not be separated by a blank line';
@@ -33,7 +33,7 @@ export class ClassMethodsNewline extends BaseESLintRule {
         for (let index = 1; index < classBody.body.length; index++) {
             const previousMember = classBody.body[index - 1];
             const currentMember = classBody.body[index];
-            if (!isMethodLike(previousMember) || !isMethodLike(currentMember)) {
+            if (!isClassMethod(previousMember) || !isClassMethod(currentMember)) {
                 continue;
             }
             if (hasCommentsBetweenMembers(previousMember, currentMember, this.sourceCode)) {
@@ -47,7 +47,7 @@ export class ClassMethodsNewline extends BaseESLintRule {
             this.checkMemberGap(previousMember, currentMember);
         }
         const finalMember = classBody.body.at(-1);
-        if (finalMember && isMethodLike(finalMember)) {
+        if (finalMember && isClassMethod(finalMember)) {
             if (hasCommentsAfterMember(finalMember, classBody, this.sourceCode)) {
                 this.checkCommentFinalGap(finalMember, classBody);
             }
@@ -63,12 +63,11 @@ export class ClassMethodsNewline extends BaseESLintRule {
         }
         const gapRange = [previousMember.range[1], getMemberStartRange(currentMember, this.sourceCode)];
         const hasComments = hasCommentsInRange(this.sourceCode, ...gapRange);
+        const gap = getLineBreakGap(this.sourceCode, getMemberStartLine(currentMember, this.sourceCode), 1);
         this.context.report({
             node: currentMember,
             message: memberMessage,
-            ...(hasComments ? {} : {
-                fix: fixer => fixer.replaceTextRange(gapRange, getRequiredGap(currentMember, this.sourceCode)),
-            }),
+            ...(hasComments ? {} : { fix: fixer => fixer.replaceTextRange(gapRange, gap) }),
         });
     }
     checkGetterSetterGap(getter, setter) {
@@ -78,10 +77,11 @@ export class ClassMethodsNewline extends BaseESLintRule {
         }
         const gapRange = [getter.range[1], getMemberStartRange(setter, this.sourceCode)];
         const hasComments = hasCommentsInRange(this.sourceCode, ...gapRange);
+        const gap = getLineBreakGap(this.sourceCode, getMemberStartLine(setter, this.sourceCode), 0);
         this.context.report({
             node: setter,
             message: getterSetterMessage,
-            ...(hasComments ? {} : { fix: fixer => fixer.replaceTextRange(gapRange, getDirectGap(setter, this.sourceCode)) }),
+            ...(hasComments ? {} : { fix: fixer => fixer.replaceTextRange(gapRange, gap) }),
         });
     }
     checkCommentMemberGap(previousMember, currentMember) {
@@ -111,14 +111,10 @@ export class ClassMethodsNewline extends BaseESLintRule {
             node: finalMember,
             message: closingBraceMessage,
             ...(hasComments ? {} : {
-                fix: fixer => fixer.replaceTextRange(gapRange, getRequiredGapBeforeClosingBrace(classBody, this.sourceCode)),
+                fix: fixer => fixer.replaceTextRange(gapRange, getLineBreakGap(this.sourceCode, classBody.loc.end.line, 1)),
             }),
         });
     }
-}
-function isMethodLike(member) {
-    const { type } = member;
-    return type === 'MethodDefinition' || type === 'TSAbstractMethodDefinition';
 }
 function isGetterSetterPair(previousMember, currentMember, sourceCode) {
     const getter = previousMember;
@@ -150,37 +146,9 @@ function getBlankLineCountAfterMember(member, classBody, sourceCode) {
         .filter(line => line.trim() === '')
         .length;
 }
-function getRequiredGap(currentMember, sourceCode) {
-    const lineEnding = getLineEnding(sourceCode);
-    const indent = getIndentOfLine(sourceCode, getMemberStartLine(currentMember, sourceCode));
-    return `${lineEnding}${lineEnding}${indent}`;
-}
-function getDirectGap(currentMember, sourceCode) {
-    const lineEnding = getLineEnding(sourceCode);
-    const indent = getIndentOfLine(sourceCode, getMemberStartLine(currentMember, sourceCode));
-    return `${lineEnding}${indent}`;
-}
-function getRequiredGapBeforeClosingBrace(classBody, sourceCode) {
-    const lineEnding = getLineEnding(sourceCode);
-    const indent = getIndentOfLine(sourceCode, classBody.loc.end.line);
-    return `${lineEnding}${lineEnding}${indent}`;
-}
 function getMemberStartRange(member, sourceCode) {
-    return getLeadingJsDocComment(member, sourceCode)?.range[0] ?? member.range[0];
+    return getLeadingJsDocComment(sourceCode, member)?.range[0] ?? member.range[0];
 }
 function getMemberStartLine(member, sourceCode) {
-    return getLeadingJsDocComment(member, sourceCode)?.loc?.start.line ?? member.loc.start.line;
-}
-function getLeadingJsDocComment(member, sourceCode) {
-    return sourceCode.getAllComments().find(comment => comment.type === 'Block'
-        && comment.value.startsWith('*')
-        && comment.range[1] <= member.range[0]
-        && sourceCode.text.slice(comment.range[1], member.range[0]).trim() === '');
-}
-function collapseExcessBlankLines(text) {
-    return text.replace(/(?:\r?\n[^\S\r\n]*){3,}/g, consecutiveLineBreaks => {
-        const lineEnding = consecutiveLineBreaks.includes('\r\n') ? '\r\n' : '\n';
-        const indent = consecutiveLineBreaks.match(/[^\S\r\n]*$/)?.[0] ?? '';
-        return `${lineEnding}${lineEnding}${indent}`;
-    });
+    return getLeadingJsDocComment(sourceCode, member)?.loc?.start.line ?? member.loc.start.line;
 }

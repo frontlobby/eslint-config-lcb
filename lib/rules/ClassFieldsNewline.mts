@@ -1,13 +1,11 @@
-import type { AST, Rule }     from 'eslint';
-import type { Comment, Node } from 'estree';
+import type { Rule } from 'eslint';
+import type { Node } from 'estree';
 
 import { BaseESLintRule } from '../BaseESLintRule.mts';
-import { countBlankLines, getIndentOfLine, getLineEnding, hasCommentsInRange } from '../utils.mts';
+import { countBlankLines, getLeadingComments, getLineBreakGap, hasCommentsInRange, isClassField } from '../utils.mts';
 
 const documentedMessage = 'A documented class field should be separated from the fields around it by exactly one blank line';
 const allMessage        = 'Class fields should be separated by exactly one blank line';
-
-const fieldTypes = new Set([ 'PropertyDefinition', 'TSAbstractPropertyDefinition', 'AccessorProperty', 'TSAbstractAccessorProperty' ]);
 
 type ClassBody = Node & { body: Node[] };
 
@@ -64,7 +62,7 @@ export class ClassFieldsNewline extends BaseESLintRule {
 		for (let index = 1; index < classBody.body.length; index++) {
 			const previousField = classBody.body[index - 1]!;
 			const field         = classBody.body[index]!;
-			if (isField(previousField) && isField(field)) {
+			if (isClassField(previousField) && isClassField(field)) {
 				this.checkFieldGap(previousField, field);
 			}
 		}
@@ -84,22 +82,21 @@ export class ClassFieldsNewline extends BaseESLintRule {
 			return;
 		}
 
-		const lineEnding = getLineEnding(this.sourceCode);
-		const indent     = getIndentOfLine(this.sourceCode, this.sourceCode.getLocFromIndex(gapRange[1]).line);
+		const gap = getLineBreakGap(this.sourceCode, this.sourceCode.getLocFromIndex(gapRange[1]).line, 1);
 
 		this.context.report({
 			node    : field,
 			message : this.between === 'all' ? allMessage : documentedMessage,
-			fix     : fixer => fixer.replaceTextRange(gapRange, `${lineEnding}${lineEnding}${indent}`),
+			fix     : fixer => fixer.replaceTextRange(gapRange, gap),
 		});
 	}
 
 	isDocumented(field: Node): boolean {
-		return this.getLeadingComments(field).length > 0;
+		return getLeadingComments(this.sourceCode, field).length > 0;
 	}
 
 	getStartWithLeadingComments(field: Node): number {
-		return this.getLeadingComments(field)[0]?.range![0] ?? field.range![0];
+		return getLeadingComments(this.sourceCode, field)[0]?.range![0] ?? field.range![0];
 	}
 
 	/** Where the field ends, or where the last comment after it on its final line ends. */
@@ -110,35 +107,4 @@ export class ClassFieldsNewline extends BaseESLintRule {
 		return trailingComments.at(-1)?.range![1] ?? field.range![1];
 	}
 
-	/**
-	 * The comments directly above a field, with no blank line between any of them and the field, leaving out a comment
-	 * that follows other code on its line, since that one belongs to the code before it.
-	 */
-	getLeadingComments(field: Node): Comment[] {
-		const comments: Comment[] = [];
-		let next: Node | Comment  = field;
-		let candidate             = this.sourceCode.getTokenBefore(field, { includeComments : true });
-
-		while (candidate && isComment(candidate) && candidate.loc!.end.line >= next.loc!.start.line - 1) {
-			const before = this.sourceCode.getTokenBefore(candidate, { includeComments : true });
-			if (before && !isComment(before) && before.loc!.end.line === candidate.loc!.start.line) {
-				break;
-			}
-
-			comments.unshift(candidate);
-			next      = candidate;
-			candidate = before;
-		}
-
-		return comments;
-	}
-
-}
-
-function isField(member: Node): boolean {
-	return fieldTypes.has((member as { type: string }).type);
-}
-
-function isComment(token: AST.Token | Comment): token is Comment {
-	return token.type === 'Line' || token.type === 'Block';
 }

@@ -2,7 +2,7 @@ import type { AST, Rule, SourceCode } from 'eslint';
 import type { Comment }               from 'estree';
 
 import { BaseESLintRule } from '../BaseESLintRule.mts';
-import { countBlankLines, getChildIndent, getLineIndent, isSingleLine } from '../utils.mts';
+import { countBlankLines, getChildIndent, getLineIndent, isComment, isSingleLine, isTrailingComment, trimBlankLines } from '../utils.mts';
 
 const defaultMaxLen = 130;
 
@@ -231,7 +231,7 @@ export class InterfaceLayout extends BaseESLintRule {
 
 		for (let i = items.indexOf(member) - 1; i >= 0; i--) {
 			const item = items[i]!;
-			if (!isComment(item) || this.isTrailingComment(item)) {
+			if (!isComment(item) || isTrailingComment(this.sourceCode, item)) {
 				break;
 			}
 
@@ -245,13 +245,6 @@ export class InterfaceLayout extends BaseESLintRule {
 		const next = this.sourceCode.getTokenAfter(member as unknown as Rule.Node, { includeComments : true });
 
 		return next && isComment(next) && next.loc!.start.line === member.loc.end.line ? next : null;
-	}
-
-	/** A comment that starts on the line a member ends on belongs to that member. */
-	isTrailingComment(comment: Comment): boolean {
-		const before = this.sourceCode.getTokenBefore(comment, { includeComments : true });
-
-		return Boolean(before) && !isComment(before!) && before!.value !== '{' && before!.loc.end.line === comment.loc!.start.line;
 	}
 
 	getExpandedText(node: TSBody): string {
@@ -344,18 +337,8 @@ function getCommentLines(comment: Comment): string[] {
 	return trimBlankLines(comment.value.split('\n').map(line => line.replace(/^\s*\*?\s?/, '').trimEnd()));
 }
 
-function trimBlankLines(lines: string[]): string[] {
-	const first = lines.findIndex(Boolean);
-
-	return first === -1 ? [] : lines.slice(first, lines.findLastIndex(Boolean) + 1);
-}
-
 function isDirective(comment: Comment): boolean {
 	return directiveComment.test(comment.value);
-}
-
-function isComment(item: BodyItem | AST.Token | Comment): item is Comment {
-	return item.type === 'Line' || item.type === 'Block';
 }
 
 interface InterfaceLayoutOptions {
