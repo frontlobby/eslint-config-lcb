@@ -12,15 +12,15 @@ type ClassBody = Node & { body: Node[] };
 type Between = 'documented' | 'all';
 
 /**
- * Require exactly one blank line between two consecutive class fields when either of them has a comment above it, so
- * each documented field reads as its own block instead of running into the next field's comment. Undocumented fields
- * on consecutive lines stay together, where `align-class-fields` can line them up.
+ * Require exactly one blank line between two consecutive class fields when either of them has a comment above it, so each
+ * documented field reads as its own block instead of running into the next field's comment.
+ * Undocumented fields on consecutive lines stay together, where `align-class-fields` can line them up.
  *
  * With `between: 'all'`, every pair of consecutive fields needs the blank line.
  *
- * A comment directly above a field, with no blank line in between, belongs to that field. A comment after a field on
- * the same line belongs to the field before it. A gap holding any other comment, such as a `#region` marker set apart
- * by blank lines, is left alone.
+ * A comment directly above a field, with no blank line in between, belongs to that field.
+ * A comment after a field on the same line belongs to the field before it.
+ * A gap holding any other comment, such as a `#region` marker set apart by blank lines, is left alone.
  */
 export class ClassFieldsNewline extends BaseESLintRule {
 
