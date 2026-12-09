@@ -3,15 +3,18 @@ import { BaseESLintRule } from '../BaseESLintRule.mjs';
 import { isLiteralTrue } from '../utils.mjs';
 const COMPONENT_DECORATOR = 'Component';
 const PROP_DECORATOR = 'Prop';
-const PACKAGE_NAME = 'vue-facing-decorator';
+/** Packages that export both `Component` and `Prop`. */
+const DECORATOR_PACKAGES = ['vue-facing-decorator', 'vue-property-decorator'];
+/** The vue-property-decorator package re-exports `Component` from here, and many projects import it from the source. */
+const COMPONENT_ONLY_PACKAGE = 'vue-class-component';
 /**
- * Require vue-facing-decorator props to declare prop requirements and readonly fields.
+ * Require vue-facing-decorator and vue-property-decorator props to declare prop requirements and readonly fields.
  */
 export class VueFacingDecoratorPropRequirements extends BaseESLintRule {
     static meta = {
         type: 'problem',
         docs: {
-            description: 'Require vue-facing-decorator props to declare prop requirements and readonly fields',
+            description: 'Require vue-facing-decorator and vue-property-decorator props to declare prop requirements and readonly fields',
             recommended: false,
         },
         fixable: 'code',
@@ -98,20 +101,34 @@ function isExactNamedImport(specifier, importedName) {
     return specifier.type === 'ImportSpecifier'
         && specifier.imported.type === 'Identifier'
         && specifier.imported.name === importedName
-        && specifier.local.type === 'Identifier'
         && specifier.local.name === importedName;
+}
+function isComponentImport(specifier, packageName) {
+    if (isExactNamedImport(specifier, COMPONENT_DECORATOR)) {
+        return true;
+    }
+    // The vue-class-component package exports Component as its default export.
+    return packageName === COMPONENT_ONLY_PACKAGE && specifier.type === 'ImportDefaultSpecifier' && specifier.local.name === COMPONENT_DECORATOR;
 }
 function getDecoratorImports(programNode) {
     const imports = { hasComponentImport: false, hasPropImport: false };
     for (const node of programNode.body) {
-        if (node.type !== 'ImportDeclaration' || node.source.value !== PACKAGE_NAME) {
+        if (node.type !== 'ImportDeclaration') {
+            continue;
+        }
+        const packageName = node.source.value;
+        if (typeof packageName !== 'string') {
+            continue;
+        }
+        const exportsProp = DECORATOR_PACKAGES.includes(packageName);
+        if (!exportsProp && packageName !== COMPONENT_ONLY_PACKAGE) {
             continue;
         }
         for (const specifier of node.specifiers) {
-            if (isExactNamedImport(specifier, COMPONENT_DECORATOR)) {
+            if (isComponentImport(specifier, packageName)) {
                 imports.hasComponentImport = true;
             }
-            if (isExactNamedImport(specifier, PROP_DECORATOR)) {
+            if (exportsProp && isExactNamedImport(specifier, PROP_DECORATOR)) {
                 imports.hasPropImport = true;
             }
         }
