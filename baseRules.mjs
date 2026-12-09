@@ -12,6 +12,21 @@ import { localRules } from './dist/eslintLocalRules.mjs';
 const parserOptions = { ecmaVersion : 2018 };
 
 /**
+ * Member order for @typescript-eslint/member-ordering. Members within one group may be mixed freely.
+ */
+const classMemberOrder = [
+	'signature',
+	[ 'instance-field', 'abstract-field', 'instance-accessor', 'abstract-accessor' ],
+	[ 'instance-get', 'instance-set', 'abstract-get', 'abstract-set' ],
+	'constructor',
+	[ 'instance-method', 'abstract-method' ],
+	[ 'static-field', 'static-accessor' ],
+	[ 'static-get', 'static-set' ],
+	'static-method',
+	'static-initialization',
+];
+
+/**
  * Base rules for FrontLobby projects including this one.
  */
 const rules = {
@@ -133,6 +148,13 @@ const rules = {
 			'Object'   : { message : 'Prefer object or unknown based on the value shape you actually need.' },
 			'{}'       : { message : 'Prefer object or unknown based on the value shape you actually need.' },
 		},
+	} ],
+	// Class members go fields, getters/setters, constructor, methods, then statics. Decorated members (eg: @Prop, @Watch) and
+	// abstract ones sort with their plain counterparts. Interfaces and type literals are left unordered.
+	'@typescript-eslint/member-ordering' : [ 'error', {
+		default          : 'never',
+		classes          : { memberTypes : classMemberOrder },
+		classExpressions : { memberTypes : classMemberOrder },
 	} ],
 	'@typescript-eslint/explicit-function-return-type'  : 'off',
 	'@typescript-eslint/explicit-member-accessibility'  : 'off',
