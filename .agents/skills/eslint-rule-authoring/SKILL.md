@@ -32,7 +32,7 @@ Helpers already in `lib/utils.mts`, by area:
 
 | Area | Helpers |
 |------|---------|
-| Lines and whitespace | `isSingleLine`, `getLine`, `getReplacementLine`, `getLineIndent`, `getIndentOfLine`, `getChildIndent`, `getLineEnding`, `countBlankLines`, `getLineBreakGap`, `collapseExcessBlankLines`, `trimBlankLines` |
+| Lines and whitespace | `isSingleLine`, `getLine`, `getReplacementLine`, `getLineIndent`, `getIndentOfLine`, `getChildIndent`, `getLineEnding`, `getVisualWidth`, `countBlankLines`, `getLineBreakGap`, `collapseExcessBlankLines`, `trimBlankLines` |
 | Comments | `isComment`, `isTrailingComment`, `getLeadingComments`, `getLeadingJsDocComment`, `hasCommentsInRange` |
 | Class members | `isClassField`, `isClassMethod` |
 | Line length options | `getWrapMaxLen`, `getUnwrapMaxLen`, `maxLenSchema` |

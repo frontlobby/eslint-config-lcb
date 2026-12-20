@@ -35,6 +35,14 @@ export function getChildIndent(baseIndent) {
 export function getLineEnding(sourceCode) {
     return sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
 }
+/** How many columns a line takes up on screen, with each tab reaching the next multiple of `tabWidth`, as `max-len` counts it. */
+export function getVisualWidth(text, tabWidth) {
+    let width = 0;
+    for (const char of text) {
+        width = char === '\t' ? width + tabWidth - (width % tabWidth) : width + 1;
+    }
+    return width;
+}
 /** The blank lines in a run of whitespace between two pieces of code: one fewer than its line breaks. */
 export function countBlankLines(whitespace) {
     return Math.max(0, (whitespace.match(/\n/g)?.length ?? 0) - 1);
@@ -68,8 +76,8 @@ export function isComment(token) {
     return token?.type === 'Line' || token?.type === 'Block';
 }
 /**
- * Whether a comment starts on the line where the code before it ends, so it belongs to that code. A comment after an
- * opening `{` does not count, since no code before it on that line could own it.
+ * Whether a comment starts on the line where the code before it ends, so it belongs to that code.
+ * A comment after an opening `{` does not count, since no code before it on that line could own it.
  */
 export function isTrailingComment(sourceCode, comment) {
     const before = sourceCode.getTokenBefore(comment, { includeComments: true });
@@ -115,8 +123,8 @@ export function isClassMethod(member) {
  * - **Wrap** when the single-line length is `> maxLen + maxLenBuffer`
  * - **Unwrap** when the collapsed length is `<= maxLen - maxLenBuffer` (see getUnwrapMaxLen)
  *
- * Lengths between those thresholds are left unchanged. The rules default `maxLenBuffer` to `5`; set it to `0` to wrap
- * above `maxLen` and unwrap at or below it.
+ * Lengths between those thresholds are left unchanged.
+ * The rules default `maxLenBuffer` to `5`; set it to `0` to wrap above `maxLen` and unwrap at or below it.
  *
  * @example maxLen 140, maxLenBuffer 10
  * - Single line 141 chars → stay single line (141 <= 150)

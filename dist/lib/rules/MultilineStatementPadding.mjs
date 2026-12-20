@@ -103,8 +103,8 @@ export class MultilineStatementPadding extends BaseESLintRule {
         return line.length <= (ifStatementStart.test(line) ? this.shortIfLineLength : this.shortLineLength);
     }
     /**
-     * A short line that opens a block, such as `if (fbq) {`. Short statements that open nothing, such as
-     * `bar();`, are left to whatever spacing they were written with.
+     * A short line that opens a block, such as `if (fbq) {`.
+     * Short statements that open nothing, such as `bar();`, are left to whatever spacing they were written with.
      */
     isShortBlockOpening(lineNumber) {
         return this.isShortLine(lineNumber) && this.sourceCode.lines[lineNumber - 1].trim().endsWith('{');
@@ -125,14 +125,14 @@ export class MultilineStatementPadding extends BaseESLintRule {
         const node = this.isMultiline(current) ? current : previous;
         const lineEnding = getLineEnding(this.sourceCode);
         const nextLine = (gapComments[0] ?? current).loc.start.line;
-        // The break comes from the line above: a `});` or a `}` has already parted the two statements, and a
-        // short line below only counts on top of that, so a long line above always takes its blank line.
-        // An `if` chain never breaks this way — it reads as one long statement, so the `}` closing its last
-        // branch is not the break a `});` is, and what follows always takes its blank line. A short `if`
-        // guarding a return is the exception: guard and return read as one thought, so the `}` between them
-        // parts nothing worth parting.
-        // A short `if` reads as one thought with what it guards, on either side of it: the return it protects
-        // below, or the single-line statement it tests above.
+        // The break comes from the line above: a `});` or a `}` has already parted the two statements, and a short line
+        // below only counts on top of that, so a long line above always takes its blank line.
+        // An `if` chain never breaks this way — it reads as one long statement, so the `}` closing its last branch is
+        // not the break a `});` is, and what follows always takes its blank line.
+        // A short `if` guarding a return is the exception: guard and return read as one thought, so the `}` between
+        // them parts nothing worth parting.
+        // A short `if` reads as one thought with what it guards, on either side of it: the return it protects below, or
+        // the single-line statement it tests above.
         const isGuardBeforeReturn = isShortGuard(previous, this.maxGuardLines) && current.type === 'ReturnStatement';
         const isGuardAfterSetup = isSingleLine(previous) && isShortGuard(current, this.maxGuardLines);
         const previousBreaks = (previous.type !== 'IfStatement' || isGuardBeforeReturn)
@@ -205,9 +205,9 @@ function isShortGuard(statement, maxGuardLines) {
         && statement.loc.end.line - statement.loc.start.line + 1 <= maxGuardLines;
 }
 /**
- * Decorators written above an `export` sit outside the exported statement's own range, so a statement's text
- * starts at its first decorator rather than at `range[0]`. Reading the gap up to `range[0]` instead would put
- * the decorators inside it, where the fix would overwrite them.
+ * Decorators written above an `export` sit outside the exported statement's own range, so a statement's text starts at
+ * its first decorator rather than at `range[0]`.
+ * Reading the gap up to `range[0]` instead would put the decorators inside it, where the fix would overwrite them.
  */
 function getStatementStart(statement) {
     const decorated = statement;

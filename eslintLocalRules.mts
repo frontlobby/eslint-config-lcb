@@ -10,6 +10,7 @@ import { AssignAlignment }                    from './lib/rules/AssignAlignment.
 import { ClassFieldsAlignment }               from './lib/rules/ClassFieldsAlignment.mts';
 import { ClassFieldsNewline }                 from './lib/rules/ClassFieldsNewline.mts';
 import { ClassMethodsNewline }                from './lib/rules/ClassMethodsNewline.mts';
+import { CommentSentencePerLine }             from './lib/rules/CommentSentencePerLine.mts';
 import { EnumValueAlignment }                 from './lib/rules/EnumValueAlignment.mts';
 import { ImportAlignment }                    from './lib/rules/ImportAlignment.mts';
 import { InterfaceLayout }                    from './lib/rules/InterfaceLayout.mts';
@@ -29,6 +30,7 @@ export const localRules: Record<string, Rule.RuleModule> = {
 	'align-imports'                          : ImportAlignment.toEslintRule(),
 	'class-fields-newline'                   : ClassFieldsNewline.toEslintRule(),
 	'class-methods-newline'                  : ClassMethodsNewline.toEslintRule(),
+	'comment-sentence-per-line'              : CommentSentencePerLine.toEslintRule(),
 	'interface-layout'                       : InterfaceLayout.toEslintRule(),
 	'multiline-statement-padding'            : MultilineStatementPadding.toEslintRule(),
 	'multiline-ternary'                      : MultilineTernary.toEslintRule(),

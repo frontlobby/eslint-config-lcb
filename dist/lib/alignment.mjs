@@ -1,7 +1,7 @@
 /**
- * The first `=` after `nameNode` that starts before `valueStart`, with the token before it. Null when there is no such
- * `=`, or when anything but spaces or tabs, such as a comment, sits between the two tokens, since the alignment fix
- * rewrites that gap.
+ * The first `=` after `nameNode` that starts before `valueStart`, with the token before it.
+ * Null when there is no such `=`, or when anything but spaces or tabs, such as a comment, sits between the two tokens, since the
+ * alignment fix rewrites that gap.
  */
 export function findAlignedToken(sourceCode, nameNode, valueStart) {
     let token = sourceCode.getTokenAfter(nameNode);

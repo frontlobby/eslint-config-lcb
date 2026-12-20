@@ -1,9 +1,9 @@
 /**
  * ESLint config for this repository only (not published to consumers).
  *
- * Extends the same base config we ship, then adds Node/TypeScript language options for
- * .mjs and .mts sources. Rule implementation files under lib/ use relaxed rules where
- * AST traversal idioms would otherwise be noisy (e.g. non-null assertions).
+ * Extends the same base config we ship, then adds Node/TypeScript language options for .mjs and .mts sources.
+ * Rule implementation files under lib/ use relaxed rules where AST traversal idioms would otherwise be noisy (e.g. non-null
+ * assertions).
  */
 import tsParser from '@typescript-eslint/parser';
 import globals  from 'globals';

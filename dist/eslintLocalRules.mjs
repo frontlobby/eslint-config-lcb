@@ -2,6 +2,7 @@ import { AssignAlignment } from './lib/rules/AssignAlignment.mjs';
 import { ClassFieldsAlignment } from './lib/rules/ClassFieldsAlignment.mjs';
 import { ClassFieldsNewline } from './lib/rules/ClassFieldsNewline.mjs';
 import { ClassMethodsNewline } from './lib/rules/ClassMethodsNewline.mjs';
+import { CommentSentencePerLine } from './lib/rules/CommentSentencePerLine.mjs';
 import { EnumValueAlignment } from './lib/rules/EnumValueAlignment.mjs';
 import { ImportAlignment } from './lib/rules/ImportAlignment.mjs';
 import { InterfaceLayout } from './lib/rules/InterfaceLayout.mjs';
@@ -20,6 +21,7 @@ export const localRules = {
     'align-imports': ImportAlignment.toEslintRule(),
     'class-fields-newline': ClassFieldsNewline.toEslintRule(),
     'class-methods-newline': ClassMethodsNewline.toEslintRule(),
+    'comment-sentence-per-line': CommentSentencePerLine.toEslintRule(),
     'interface-layout': InterfaceLayout.toEslintRule(),
     'multiline-statement-padding': MultilineStatementPadding.toEslintRule(),
     'multiline-ternary': MultilineTernary.toEslintRule(),
