@@ -1,9 +1,9 @@
 import _ from 'lodash';
 import { BaseESLintRule } from '../BaseESLintRule.mjs';
 import { isLiteralTrue } from '../utils.mjs';
-const COMPONENT_DECORATOR = 'Component';
-const PROP_DECORATOR = 'Prop';
-const PACKAGE_NAME = 'vue-facing-decorator';
+const componentDecoratorName = 'Component';
+const propDecoratorName = 'Prop';
+const decoratorPackageName = 'vue-facing-decorator';
 /**
  * Require vue-facing-decorator props to declare prop requirements and readonly fields.
  */
@@ -64,7 +64,7 @@ export class VueFacingDecoratorPropRequirements extends BaseESLintRule {
             this.context.report({ node: decorator, messageId: 'missingPropOptions' });
             return;
         }
-        if (expression.type !== 'CallExpression' || expression.callee.type !== 'Identifier' || expression.callee.name !== PROP_DECORATOR) {
+        if (expression.type !== 'CallExpression' || expression.callee.type !== 'Identifier' || expression.callee.name !== propDecoratorName) {
             return;
         }
         const analysis = analyzePropCall(expression);
@@ -104,14 +104,14 @@ function isExactNamedImport(specifier, importedName) {
 function getDecoratorImports(programNode) {
     const imports = { hasComponentImport: false, hasPropImport: false };
     for (const node of programNode.body) {
-        if (node.type !== 'ImportDeclaration' || node.source.value !== PACKAGE_NAME) {
+        if (node.type !== 'ImportDeclaration' || node.source.value !== decoratorPackageName) {
             continue;
         }
         for (const specifier of node.specifiers) {
-            if (isExactNamedImport(specifier, COMPONENT_DECORATOR)) {
+            if (isExactNamedImport(specifier, componentDecoratorName)) {
                 imports.hasComponentImport = true;
             }
-            if (isExactNamedImport(specifier, PROP_DECORATOR)) {
+            if (isExactNamedImport(specifier, propDecoratorName)) {
                 imports.hasPropImport = true;
             }
         }
@@ -128,10 +128,10 @@ function getDecoratorName(expression) {
     return expression.type === 'CallExpression' && expression.callee.type === 'Identifier' ? expression.callee.name : null;
 }
 function getPropDecorator(node) {
-    return (node.decorators || []).find(decorator => getDecoratorName(decorator.expression) === PROP_DECORATOR) || null;
+    return (node.decorators || []).find(decorator => getDecoratorName(decorator.expression) === propDecoratorName) || null;
 }
 function hasComponentDecorator(node) {
-    return (node.decorators || []).some(decorator => getDecoratorName(decorator.expression) === COMPONENT_DECORATOR);
+    return (node.decorators || []).some(decorator => getDecoratorName(decorator.expression) === componentDecoratorName);
 }
 function getStaticPropertyName(property) {
     if (!property || property.computed || property.type !== 'Property' || property.kind !== 'init' || property.method) {

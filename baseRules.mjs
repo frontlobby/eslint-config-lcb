@@ -186,7 +186,9 @@ const rules = {
 		}, {
 			selector           : 'variable',
 			modifiers          : [ 'const' ],
-			format             : [ 'camelCase', 'UPPER_CASE', 'PascalCase' ],
+			format             : [ 'camelCase', 'PascalCase' ],
+			// PascalCase alone accepts an all-capitals name such as `STATUS`
+			custom             : { regex : '^[A-Z][A-Z0-9_]+$', match : false },
 			leadingUnderscore  : 'allow',
 			trailingUnderscore : 'allow',
 		}, {
