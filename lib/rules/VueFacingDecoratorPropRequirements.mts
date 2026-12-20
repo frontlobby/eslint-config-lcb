@@ -8,9 +8,9 @@ import _ from 'lodash';
 import { BaseESLintRule } from '../BaseESLintRule.mts';
 import { isLiteralTrue }  from '../utils.mts';
 
-const COMPONENT_DECORATOR = 'Component';
-const PROP_DECORATOR      = 'Prop';
-const PACKAGE_NAME        = 'vue-facing-decorator';
+const componentDecoratorName = 'Component';
+const propDecoratorName      = 'Prop';
+const decoratorPackageName   = 'vue-facing-decorator';
 
 /**
  * Require vue-facing-decorator props to declare prop requirements and readonly fields.
@@ -86,7 +86,7 @@ export class VueFacingDecoratorPropRequirements extends BaseESLintRule {
 			return;
 		}
 
-		if (expression.type !== 'CallExpression' || expression.callee.type !== 'Identifier' || expression.callee.name !== PROP_DECORATOR) {
+		if (expression.type !== 'CallExpression' || expression.callee.type !== 'Identifier' || expression.callee.name !== propDecoratorName) {
 			return;
 		}
 
@@ -172,16 +172,16 @@ function getDecoratorImports(programNode: Program): DecoratorImports {
 	const imports: DecoratorImports = { hasComponentImport : false, hasPropImport : false };
 
 	for (const node of programNode.body) {
-		if (node.type !== 'ImportDeclaration' || (node as ImportDeclaration).source.value !== PACKAGE_NAME) {
+		if (node.type !== 'ImportDeclaration' || (node as ImportDeclaration).source.value !== decoratorPackageName) {
 			continue;
 		}
 
 		for (const specifier of (node as ImportDeclaration).specifiers) {
-			if (isExactNamedImport(specifier as ImportSpecifier, COMPONENT_DECORATOR)) {
+			if (isExactNamedImport(specifier as ImportSpecifier, componentDecoratorName)) {
 				imports.hasComponentImport = true;
 			}
 
-			if (isExactNamedImport(specifier as ImportSpecifier, PROP_DECORATOR)) {
+			if (isExactNamedImport(specifier as ImportSpecifier, propDecoratorName)) {
 				imports.hasPropImport = true;
 			}
 		}
@@ -202,11 +202,11 @@ function getDecoratorName(expression: Expression | null | undefined): string | n
 }
 
 function getPropDecorator(node: PropertyDefinition): Decorator | null {
-	return (node.decorators || []).find(decorator => getDecoratorName(decorator.expression) === PROP_DECORATOR) || null;
+	return (node.decorators || []).find(decorator => getDecoratorName(decorator.expression) === propDecoratorName) || null;
 }
 
 function hasComponentDecorator(node: ClassWithDecorators): boolean {
-	return (node.decorators || []).some(decorator => getDecoratorName(decorator.expression) === COMPONENT_DECORATOR);
+	return (node.decorators || []).some(decorator => getDecoratorName(decorator.expression) === componentDecoratorName);
 }
 
 function getStaticPropertyName(property: Property): string | null {
