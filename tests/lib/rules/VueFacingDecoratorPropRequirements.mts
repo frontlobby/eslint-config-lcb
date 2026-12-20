@@ -1,5 +1,5 @@
 /**
- * @fileoverview Require vue-facing-decorator props to declare prop requirements and readonly fields
+ * @fileoverview Require vue-facing-decorator and vue-property-decorator props to declare prop requirements and readonly fields
  */
 import type { RuleTester as RuleTesterTypes } from 'eslint';
 import { RuleTester } from 'eslint';
@@ -66,6 +66,49 @@ ruleTester.run('vue-facing-decorator-prop-requirements', VueFacingDecoratorPropR
 			@DecoratedComponent
 			class Example {
 				@DecoratedProp()
+				value: string;
+			}
+		`),
+
+		vueCase('accepts required readonly props from vue-property-decorator', `
+			import { Component, Prop, Vue } from 'vue-property-decorator';
+
+			@Component
+			class Example extends Vue {
+				@Prop({ required : true })
+				readonly requiredField!: string;
+
+				@Prop({ default : 'a' })
+				readonly optionalField!: string;
+			}
+		`),
+
+		vueCase('ignores vue-property-decorator @Prop fields outside @Component classes', `
+			import { Prop } from 'vue-property-decorator';
+
+			class Example {
+				@Prop()
+				value: string;
+			}
+		`),
+
+		vueCase('ignores a default import named something other than Component', `
+			import Decorated from 'vue-class-component';
+			import { Prop } from 'vue-property-decorator';
+
+			@Decorated
+			class Example {
+				@Prop()
+				value: string;
+			}
+		`),
+
+		vueCase('ignores Prop imported from vue-class-component, which does not export it', `
+			import Component, { Prop } from 'vue-class-component';
+
+			@Component
+			class Example {
+				@Prop()
 				value: string;
 			}
 		`),
@@ -218,6 +261,60 @@ ruleTester.run('vue-facing-decorator-prop-requirements', VueFacingDecoratorPropR
 				}
 			`,
 			errors : [ { messageId : 'emptyPropArguments' }, { messageId : 'missingReadonly' } ],
+		}),
+
+		vueCase('rejects vue-property-decorator props without default or required true', {
+			code : `
+				import { Component, Prop, Vue } from 'vue-property-decorator';
+
+				@Component
+				class Example extends Vue {
+					@Prop({ type : Number })
+					readonly value!: number;
+
+					@Prop(Number)
+					readonly shorthand!: number;
+				}
+			`,
+			errors : [ { messageId : 'missingPropOptions' }, { messageId : 'unsupportedPropOptions' } ],
+		}),
+
+		vueCase('checks vue-property-decorator props in classes using the default Component from vue-class-component', {
+			code : `
+				import Component from 'vue-class-component';
+				import { Prop } from 'vue-property-decorator';
+
+				@Component
+				class Example {
+					@Prop()
+					value!: string;
+				}
+			`,
+			output : `
+				import Component from 'vue-class-component';
+				import { Prop } from 'vue-property-decorator';
+
+				@Component
+				class Example {
+					@Prop({ required : true })
+					readonly value!: string;
+				}
+			`,
+			errors : [ { messageId : 'emptyPropArguments' }, { messageId : 'missingReadonly' } ],
+		}),
+
+		vueCase('checks vue-property-decorator props in classes using the named Component from vue-class-component', {
+			code : `
+				import { Component } from 'vue-class-component';
+				import { Prop } from 'vue-property-decorator';
+
+				@Component
+				class Example {
+					@Prop({ required : false })
+					readonly value!: string;
+				}
+			`,
+			errors : [ { messageId : 'missingPropOptions' } ],
 		}),
 	],
 }));

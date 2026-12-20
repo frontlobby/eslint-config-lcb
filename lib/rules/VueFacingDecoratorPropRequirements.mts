@@ -1,7 +1,6 @@
 import type { Rule } from 'eslint';
 import type {
-	CallExpression, ClassBody, ClassDeclaration, ClassExpression, Expression, Identifier, ImportDeclaration, ImportSpecifier, ObjectExpression,
-	Program, Property
+	CallExpression, ClassBody, ClassDeclaration, ClassExpression, Expression, Identifier, ImportDeclaration, ObjectExpression, Program, Property
 } from 'estree';
 import _ from 'lodash';
 
@@ -10,17 +9,22 @@ import { isLiteralTrue }  from '../utils.mts';
 
 const COMPONENT_DECORATOR = 'Component';
 const PROP_DECORATOR      = 'Prop';
-const PACKAGE_NAME        = 'vue-facing-decorator';
+
+/** Packages that export both `Component` and `Prop`. */
+const DECORATOR_PACKAGES = [ 'vue-facing-decorator', 'vue-property-decorator' ];
+
+/** The vue-property-decorator package re-exports `Component` from here, and many projects import it from the source. */
+const COMPONENT_ONLY_PACKAGE = 'vue-class-component';
 
 /**
- * Require vue-facing-decorator props to declare prop requirements and readonly fields.
+ * Require vue-facing-decorator and vue-property-decorator props to declare prop requirements and readonly fields.
  */
 export class VueFacingDecoratorPropRequirements extends BaseESLintRule {
 
 	static meta = {
 		type : 'problem',
 		docs : {
-			description : 'Require vue-facing-decorator props to declare prop requirements and readonly fields',
+			description : 'Require vue-facing-decorator and vue-property-decorator props to declare prop requirements and readonly fields',
 			recommended : false,
 		},
 		fixable  : 'code',
@@ -153,6 +157,8 @@ interface DecoratorImports {
 	hasPropImport      : boolean;
 }
 
+type ImportSpecifierNode = ImportDeclaration['specifiers'][number];
+
 type PropCallAnalysis =
 	| { kind: 'valid' }
 	| { kind: 'emptyPropArguments' }
@@ -160,28 +166,45 @@ type PropCallAnalysis =
 	| { kind: 'conflictingPropOptions' }
 	| { kind: 'missingPropOptions' };
 
-function isExactNamedImport(specifier: ImportSpecifier, importedName: string): boolean {
+function isExactNamedImport(specifier: ImportSpecifierNode, importedName: string): boolean {
 	return specifier.type === 'ImportSpecifier'
 		&& specifier.imported.type === 'Identifier'
 		&& specifier.imported.name === importedName
-		&& specifier.local.type === 'Identifier'
 		&& specifier.local.name === importedName;
+}
+
+function isComponentImport(specifier: ImportSpecifierNode, packageName: string): boolean {
+	if (isExactNamedImport(specifier, COMPONENT_DECORATOR)) {
+		return true;
+	}
+	// The vue-class-component package exports Component as its default export.
+	return packageName === COMPONENT_ONLY_PACKAGE && specifier.type === 'ImportDefaultSpecifier' && specifier.local.name === COMPONENT_DECORATOR;
 }
 
 function getDecoratorImports(programNode: Program): DecoratorImports {
 	const imports: DecoratorImports = { hasComponentImport : false, hasPropImport : false };
 
 	for (const node of programNode.body) {
-		if (node.type !== 'ImportDeclaration' || (node as ImportDeclaration).source.value !== PACKAGE_NAME) {
+		if (node.type !== 'ImportDeclaration') {
+			continue;
+		}
+
+		const packageName = (node as ImportDeclaration).source.value;
+		if (typeof packageName !== 'string') {
+			continue;
+		}
+
+		const exportsProp = DECORATOR_PACKAGES.includes(packageName);
+		if (!exportsProp && packageName !== COMPONENT_ONLY_PACKAGE) {
 			continue;
 		}
 
 		for (const specifier of (node as ImportDeclaration).specifiers) {
-			if (isExactNamedImport(specifier as ImportSpecifier, COMPONENT_DECORATOR)) {
+			if (isComponentImport(specifier, packageName)) {
 				imports.hasComponentImport = true;
 			}
 
-			if (isExactNamedImport(specifier as ImportSpecifier, PROP_DECORATOR)) {
+			if (exportsProp && isExactNamedImport(specifier, PROP_DECORATOR)) {
 				imports.hasPropImport = true;
 			}
 		}
