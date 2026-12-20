@@ -13,6 +13,8 @@ import { config as lcbBase } from './baseRules.mjs';
 const ruleSourceFiles = [ 'lib/**/*.mts', 'eslintLocalRules.mts' ];
 
 const ruleSourceRelaxations = {
+	// Rule classes open with `static meta` so the rule's options sit at the top of the file
+	'@typescript-eslint/member-ordering'       : 'off',
 	'@typescript-eslint/no-non-null-assertion' : 'off',
 	'@typescript-eslint/no-this-alias'         : 'off',
 	'@typescript-eslint/no-unused-vars'        : [ 'error', { argsIgnorePattern : '^_' } ],
